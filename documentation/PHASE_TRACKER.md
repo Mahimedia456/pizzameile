@@ -7,7 +7,7 @@ Baseline: SDK 58, React Native 0.88, Expo Router, TypeScript; Laravel/MySQL/Fila
 | 02 | Mobile foundation, splash, walkthrough, welcome | Source review package; npm, native devices and APK test pending |
 | 03 | Login, registration, email verification, reset, profile | Source review overlay; demo flow only, native tests pending |
 | 04 | Home, menu, details, cart, checkout, order history | Source review overlay; 21 fixtures, 25 catalog assertions passed; native checks pending |
-| 05 | PDF menu and business rules | Pending; reconcile every item, variant, extra and delivery rule |
+| 05 | PDF menu and business rules | Source review overlay; 228 products, 492 price entries; native QA and restaurant approvals pending |
 | 06 | Laravel/MySQL/API | Pending; migrations, tests and versioned API |
 | 07 | Admin UI | Pending; menu, staff and orders workflows |
 | 08 | Admin/backend integration | Pending; live CRUD, pricing, order state and permissions |

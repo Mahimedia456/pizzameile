@@ -1,0 +1,5 @@
+<?php
+// Runs without Composer; verifies bundled seed data independently.
+$d=json_decode(file_get_contents(__DIR__.'/../../backend/database/data/catalog.v1.json'),true,512,JSON_THROW_ON_ERROR);
+function check(bool $condition,string $message):void {if(!$condition)throw new RuntimeException($message);}
+check(count($d['categories'])===17,'Categories');check(count($d['products'])===228,'Products');$ids=[];$prices=0;$categories=array_column($d['categories'],'name');foreach($d['products'] as $p){check(!isset($ids[$p['id']]),'Duplicate ID');$ids[$p['id']]=$p;check(in_array($p['category'],$categories,true),'Unknown category');check(count($p['prices'])===($p['kind']==='pizza'?4:1),'Variant count');foreach($p['prices'] as $price){check(is_int($price)&&$price>0,'Invalid cents');$prices++;}}check($prices===492,'Price count');check($ids['25']['prices']===[1100,1300,2150,3650],'Pizza Meile prices');check(isset($ids['79a'],$ids['79b']),'Alphanumeric IDs');check($d['rules']['pickup']['percent']===10,'Pickup discount');check($d['rules']['pasta_xxl_cents']===500,'XXL');echo "PM06 seed integrity PASS: 17 categories, 228 products, 492 prices\n";

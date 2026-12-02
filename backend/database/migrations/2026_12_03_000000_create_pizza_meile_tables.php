@@ -1,0 +1,19 @@
+<?php
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+return new class extends Migration {
+ public function up(): void {
+  Schema::create('users', function(Blueprint $t){$t->id();$t->string('name');$t->string('email')->unique();$t->timestamp('email_verified_at')->nullable();$t->string('password');$t->string('phone',40)->nullable();$t->string('role',20)->default('customer');$t->rememberToken();$t->timestamps();});
+  Schema::create('personal_access_tokens',function(Blueprint $t){$t->id();$t->morphs('tokenable');$t->text('name');$t->string('token',64)->unique();$t->text('abilities')->nullable();$t->timestamp('last_used_at')->nullable();$t->timestamp('expires_at')->nullable()->index();$t->timestamps();});
+  Schema::create('verification_codes',function(Blueprint $t){$t->id();$t->foreignId('user_id')->constrained()->cascadeOnDelete();$t->string('purpose',20);$t->string('hash');$t->timestamp('expires_at');$t->unsignedTinyInteger('attempts')->default(0);$t->timestamps();$t->unique(['user_id','purpose']);});
+  Schema::create('addresses',function(Blueprint $t){$t->id();$t->foreignId('user_id')->constrained()->cascadeOnDelete();$t->string('street');$t->string('house_number',20);$t->string('postcode',5);$t->string('city');$t->string('notes',500)->nullable();$t->timestamps();});
+  Schema::create('categories',function(Blueprint $t){$t->string('id',20)->primary();$t->string('name')->unique();$t->string('source_heading');$t->string('kind',20);$t->text('notes');$t->unsignedInteger('sort_order');$t->boolean('active')->default(true);$t->timestamps();});
+  Schema::create('products',function(Blueprint $t){$t->string('id',20)->primary();$t->string('category_id',20);$t->foreign('category_id')->references('id')->on('categories');$t->string('name');$t->text('description');$t->string('kind',20);$t->unsignedInteger('source_page');$t->json('allergens')->nullable();$t->json('additives')->nullable();$t->string('image_url',2048)->nullable();$t->boolean('active')->default(true);$t->unsignedInteger('sort_order');$t->timestamps();});
+  Schema::create('product_variants',function(Blueprint $t){$t->id();$t->string('product_id',20);$t->foreign('product_id')->references('id')->on('products')->cascadeOnDelete();$t->unsignedTinyInteger('position');$t->string('label');$t->unsignedInteger('price_cents');$t->unsignedInteger('extra_cents')->default(0);$t->boolean('active')->default(true);$t->timestamps();$t->unique(['product_id','position']);});
+  Schema::create('restaurant_settings',function(Blueprint $t){$t->string('key')->primary();$t->json('value');$t->timestamps();});
+  Schema::create('orders',function(Blueprint $t){$t->id();$t->foreignId('user_id')->constrained()->restrictOnDelete();$t->uuid('public_id')->unique();$t->uuid('idempotency_key');$t->string('request_hash',64);$t->string('mode',20);$t->string('status',40);$t->string('payment_method',20)->default('cash');$t->string('payment_status',20)->default('unpaid');$t->unsignedInteger('subtotal_cents');$t->unsignedInteger('discount_cents');$t->unsignedInteger('total_cents');$t->json('customer_snapshot');$t->json('address_snapshot')->nullable();$t->boolean('is_demo')->default(true);$t->timestamps();$t->unique(['user_id','idempotency_key']);});
+  Schema::create('order_items',function(Blueprint $t){$t->id();$t->foreignId('order_id')->constrained()->cascadeOnDelete();$t->string('product_id',20);$t->string('product_name');$t->string('variant_label');$t->json('options');$t->unsignedInteger('quantity');$t->unsignedInteger('unit_cents');$t->unsignedInteger('line_cents');$t->timestamps();});
+ }
+ public function down(): void {foreach(['order_items','orders','restaurant_settings','product_variants','products','categories','addresses','verification_codes','personal_access_tokens','users'] as $table) Schema::dropIfExists($table);}
+};

@@ -5,11 +5,15 @@ const root=path.resolve(__dirname,'../..');
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'pm04-'));
 try {
   const tsc=process.env.PM_TSC || path.join(root,'mobile','node_modules','typescript','bin','tsc');
-  execFileSync(process.execPath,[tsc,path.join(root,'mobile','src','features','shop','catalog.ts'),'--strict','--target','es2022','--module','commonjs','--skipLibCheck','--outDir',tmp],{stdio:'inherit'});
+  const compilerVersion=execFileSync(process.execPath,[tsc,'--version'],{encoding:'utf8'}).trim();
+  const major=Number(compilerVersion.match(/Version (\d+)/)?.[1]);
+  if(!Number.isInteger(major)) throw new Error('Cannot determine TypeScript version: '+compilerVersion);
+  const configArgs=major>=6?['--ignoreConfig']:[];
+  execFileSync(process.execPath,[tsc,...configArgs,path.join(root,'mobile','src','features','shop','catalog.ts'),'--strict','--target','es2022','--module','node16','--moduleResolution','node16','--skipLibCheck','--outDir',tmp],{stdio:'inherit',cwd:tmp});
   const c=require(path.join(tmp,'catalog.js'));
   let n=0; const eq=(a,b)=>{assert.deepEqual(a,b);n++};
   const p=c.products.find(p=>p.id==='25');
-  eq(c.products.length,21);eq(c.categories.length,18);eq(new Set(c.products.map(p=>p.id)).size,21);
+  eq(c.products.length,228);eq(c.categories.length,18);eq(new Set(c.products.map(p=>p.id)).size,228);
   eq(p.prices,[1100,1300,2150,3650]);
   for(let i=0;i<4;i++){eq(c.makeLine(p,i,['Extra Käse','Extra Käse','invalid'],'',false,1).unit,p.prices[i]+c.extraPrices[i]);}
   const l=c.makeLine(p,1,['Extra Käse'],'',false,2);eq(l.unit,1450);eq(l.qty,2);eq(c.makeLine(p,1,['Extra Käse'],'',false,0).qty,1);
