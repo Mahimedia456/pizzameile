@@ -1,12 +1,12 @@
-# Brand asset register
+# PM01 branding asset register — 0.1.1
 
-| Asset | Status | Source / decision |
-|---|---|---|
-| Official logo SVG/PNG | Blocked | Owner-supplied original needed. The linked listing hero is a generic pizza photograph, not an authenticated logo. |
-| Wordmark in design preview | Provisional text only | Restaurant name rendered as text; not a replacement logo. |
-| Android adaptive icon / iOS icon / splash | Pending | Derive from approved logo; no production assets yet. |
-| Typography | Proposed | Native system sans; no bundled font license needed. Inter optional after approval. |
-| Food photos | Pending | Owner photos or separately licensed assets; no reference photos reused for production. |
-| Reference A–D | Archived | User-supplied, internal design benchmark only. |
+| Asset | Source and status |
+|---|---|
+| Pizza-P mark (SVG + transparent PNG) | New reference-inspired vector draft, based on a generated concept; not the verified official logo. Owner and trademark review pending. |
+| logo-concept.png | Generated design concept, not a production master. |
+| app-icon-draft.png | 1024×1024 RGB icon draft; not a final Android adaptive icon or store-approved iOS asset. |
+| photography/*-draft.* | Small photo-only crops from AI-generated concept compositions; illustrative, not actual restaurant dishes. Limited resolution; do not ship. Generic pizza reused for Tonno/Meile pending verified photos. |
+| references/* | Four user-supplied visual benchmarks; no permission inferred for reuse of their brand assets. |
+| typography | Poppins-style direction; system fallback in browser. No font files distributed. |
 
-Research: https://speisekarte.menu/restaurants/limburg-an-der-lahn/pizza-meile — matches Ringstraße 6, 65554; hero URL https://img.speisekarte.menu/storage/media/category_hero_mobile/4402075/conversions/category_hero_mobile_thumb.jpg shows food, not a logo. https://www.lieferando.de/speisekarte/pizza-meile confirms listing identity, not logo ownership. Do not substitute another similarly named business.
+Original restaurant logo and approved food photography remain pending. New logo is a proposed replacement direction, not an assertion that the restaurant currently uses it.

@@ -1,4 +1,5 @@
 # Pizza Meile — PM01 foundation
+Branding review update: `PM01_BRANDING_REVIEW` (v0.1.1). See `documentation/PM01_BRANDING_REVIEW.md` and open the revised local preview.
 
 Status: **PM01_PROJECT_FOUNDATION** (prepared in Linux; Windows environment and branding approval pending).
 
