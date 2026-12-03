@@ -9,7 +9,7 @@ class AuthController {
  private function issue(User $user,string $purpose): void {
   $code=(string)random_int(100000,999999);
   DB::table('verification_codes')->updateOrInsert(['user_id'=>$user->id,'purpose'=>$purpose],['hash'=>Hash::make($code),'expires_at'=>now()->addMinutes(10),'attempts'=>0,'created_at'=>now(),'updated_at'=>now()]);
-  Mail::raw("Dein Pizza Meile Code: $code\nGültig für 10 Minuten.",fn($m)=>$m->to($user->email)->subject('Pizza Meile – Bestätigungscode'));
+  Mail::send('emails.code',['code'=>$code,'purpose'=>$purpose],fn($m)=>$m->to($user->email)->subject($purpose==='reset'?'Pizza Meile – Passwort zurücksetzen':'Pizza Meile – Bestätigungscode'));
  }
  private function consume(User $user,string $purpose,string $code,callable $success): void {
   $ok=DB::transaction(function()use($user,$purpose,$code,$success){$row=DB::table('verification_codes')->where('user_id',$user->id)->where('purpose',$purpose)->lockForUpdate()->first();if(!$row || $row->attempts>=5 || now()->gte($row->expires_at))return false;

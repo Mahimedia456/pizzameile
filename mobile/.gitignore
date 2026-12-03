@@ -3,3 +3,6 @@ node_modules/
 expo-env.d.ts
 android/
 ios/
+
+.env.local
+.env.*.local

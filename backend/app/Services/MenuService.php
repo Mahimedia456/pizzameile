@@ -8,7 +8,15 @@ class MenuService {
   $categories=DB::table('categories')->where('active',true)->orderBy('sort_order')->get();
   $query=DB::table('products as p')->join('categories as c','p.category_id','=','c.id')->where('p.active',true)->where('c.active',true)->select('p.*','c.name as category')->orderBy('p.sort_order');
   if($category!==null && $category!=='')$query->where('c.id',$category);
-  if($search!==null && $search!=='')$query->where(fn($q)=>$q->where('p.name','like','%'.$search.'%')->orWhere('p.description','like','%'.$search.'%')->orWhere('p.id',$search));
+  $search=trim($search??'');
+  if($search!==''){
+   // Menu numbers (including 79a/79b) are exact identifiers, not text fragments.
+   if(preg_match('/^[0-9]+[a-z]?$/iD',$search)===1){
+    $query->where('p.id',strtolower($search));
+   }else{
+    $query->where(fn($q)=>$q->where('p.name','like','%'.$search.'%')->orWhere('p.description','like','%'.$search.'%')->orWhere('p.id',$search));
+   }
+  }
   $products=$query->get();$variants=DB::table('product_variants')->whereIn('product_id',$products->pluck('id'))->where('active',true)->orderBy('position')->get()->groupBy('product_id');
   $items=[];foreach($products as $p){$v=$variants->get($p->id,collect())->values();if($v->isEmpty())continue;$items[]=['id'=>$p->id,'name'=>$p->name,'category'=>$p->category,'category_id'=>$p->category_id,'description'=>$p->description,'kind'=>$p->kind,'prices'=>$v->pluck('price_cents')->map(fn($x)=>(int)$x)->all(),'variants'=>$v->map(fn($x)=>['id'=>$x->id,'position'=>(int)$x->position,'label'=>$x->label,'price_cents'=>(int)$x->price_cents,'extra_cents'=>(int)$x->extra_cents])->all(),'image_url'=>$p->image_url,'allergens'=>$p->allergens===null?null:json_decode($p->allergens,true),'additives'=>$p->additives===null?null:json_decode($p->additives,true)];}
   return ['schema_version'=>1,'currency'=>'EUR','price_unit'=>'cent','valid_from'=>$this->setting('valid_from'),'categories'=>$categories,'products'=>$items,'rules'=>$this->setting('rules')];

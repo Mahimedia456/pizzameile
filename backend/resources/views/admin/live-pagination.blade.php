@@ -1,0 +1,1 @@
+<div class="pagination"><span>{{ $pager->total() }} Einträge · Seite {{ $pager->currentPage() }} / {{ $pager->lastPage() }}</span><div>@if($pager->previousPageUrl())<a class="outline" href="{{ $pager->previousPageUrl() }}">Zurück</a>@endif @if($pager->nextPageUrl())<a class="outline" href="{{ $pager->nextPageUrl() }}">Weiter</a>@endif</div></div>

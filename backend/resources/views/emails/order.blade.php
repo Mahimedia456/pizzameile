@@ -1,0 +1,4 @@
+@extends('emails.layout')
+@section('content')
+<h1 style="font-size:24px">{{ $title }}</h1><p style="background:#FFF0E7;padding:12px">TESTBESTELLUNG · Keine echte Bestellung oder Zahlung.</p><p>Bestellnummer: {{ $order->public_id }}</p><p>{{ $order->mode==='pickup'?'Abholung':'Lieferung' }}</p><table width="100%" cellpadding="8" cellspacing="0">@foreach($items as $line)<tr><td style="border-bottom:1px solid #ddd">{{ $line->quantity }} × {{ $line->product_name }}<br><small>{{ $line->variant_label }} · {{ implode(', ',json_decode($line->options,true)??[]) }}</small></td><td align="right">{{ number_format($line->line_cents/100,2,',','.') }} €</td></tr>@endforeach</table><p>Zwischensumme: {{ number_format($order->subtotal_cents/100,2,',','.') }} €<br>Rabatt: {{ number_format($order->discount_cents/100,2,',','.') }} €</p><h2>Gesamt: {{ number_format($order->total_cents/100,2,',','.') }} €</h2><p>Barzahlung · Testbetrieb</p>
+@endsection

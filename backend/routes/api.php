@@ -2,8 +2,10 @@
 use Illuminate\Support\Facades\{DB,Route};
 use Illuminate\Http\Request;
 use App\Services\MenuService;
-use App\Http\Controllers\{AuthController,CustomerController,OrderController};
+use App\Http\Controllers\{AuthController,CustomerController,OrderController,CommunicationController};
 Route::prefix('v1')->middleware('throttle:120,1')->group(function(){
+ Route::get('product-images/{file}',[\App\Http\Controllers\AdminLiveController::class,'image']);
+ Route::get('payment-methods',[CommunicationController::class,'payments']);
  Route::get('health',function(){DB::select('SELECT 1');return ['status'=>'ok','service'=>'Pizza Meile','database'=>'connected'];});
  Route::get('menu',function(Request $r,MenuService $menu){$v=$r->validate(['category'=>'nullable|string|max:20','q'=>'nullable|string|max:100']);return $menu->menu($v['category']??null,$v['q']??null);});
  Route::get('restaurant',function(MenuService $menu){$rules=$menu->setting('rules');return ['rules'=>$rules,'open'=>$menu->open($rules)];});
@@ -17,6 +19,8 @@ Route::prefix('v1')->middleware('throttle:120,1')->group(function(){
   Route::post('reset',[AuthController::class,'reset']);
  });
  Route::middleware('auth:sanctum')->group(function(){
+  Route::get('notifications',[CommunicationController::class,'inbox']);
+  Route::post('notifications/{id}/read',[CommunicationController::class,'read'])->whereNumber('id');
   Route::post('auth/logout',[AuthController::class,'logout']);
   Route::get('me',[CustomerController::class,'me']);Route::patch('me',[CustomerController::class,'update']);
   Route::get('addresses',[CustomerController::class,'addresses']);Route::post('addresses',[CustomerController::class,'storeAddress']);Route::put('addresses/{id}',[CustomerController::class,'updateAddress'])->whereNumber('id');Route::delete('addresses/{id}',[CustomerController::class,'deleteAddress'])->whereNumber('id');
